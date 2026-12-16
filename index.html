@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT-PC</title>
+<style>
+body {
+    background: #212121;
+    color: white;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+header {
+    padding: 20px;
+    text-align: center;
+    background: #171717;
+    font-size: 22px;
+}
+#chat {
+    height: 70vh;
+    overflow-y: auto;
+    padding: 20px;
+}
+.mensagem {
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 12px;
+    background: #303030;
+}
+.usuario {
+    background: #245c48;
+}
+footer {
+    display: flex;
+    padding: 15px;
+    gap: 10px;
+}
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    min-width: 0;
+}
+button {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #10a37f;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>🤖 ChatGPT-PC</header>
+
+<div id="chat"></div>
+
+<footer>
+<input id="pergunta" placeholder="Digite sua mensagem...">
+<button onclick="enviar()">Enviar</button>
+</footer>
+
+<script>
+async function enviar() {
+    const campo = document.getElementById("pergunta");
+    const texto = campo.value.trim();
+
+    if (!texto) return;
+
+    const chat = document.getElementById("chat");
+
+    function adicionarMensagem(conteudo, classe = "") {
+        const mensagem = document.createElement("div");
+        mensagem.className = "mensagem " + classe;
+        mensagem.textContent = conteudo;
+        chat.appendChild(mensagem);
+        chat.scrollTop = chat.scrollHeight;
+        return mensagem;
+    }
+
+    adicionarMensagem(texto, "usuario");
+    campo.value = "";
+
+    const resposta = adicionarMensagem("Pensando...");
+
+    try {
+        const requisicao = await fetch("/api/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                mensagem: texto
+            })
+        });
+
+        const dados = await requisicao.json();
+
+resposta.textContent =
+    dados.resposta || "O backend não retornou uma resposta.";
+
+    } catch (erro) {
+        resposta.textContent =
+            "Erro ao conectar com o backend Python.";
+        console.error(erro);
+    }
+}
+
+document.getElementById("pergunta")
+    .addEventListener("keydown", function(event) {
+        if (event.key === "Enter") enviar();
+    });
+</script>
+
+</body>
+</html>
